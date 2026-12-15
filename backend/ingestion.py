@@ -1,20 +1,24 @@
 """Extract, split, and index PDF text."""
 from pathlib import Path
+from threading import Lock
 from uuid import uuid4
 
 import pymupdf
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from .vector_store import get_vector_store
+from .vector_store import add_chunks
+
+_pdf_lock = Lock()
 
 
-def ingest_pdf(pdf_path: str | Path) -> str:
+def ingest_pdf(pdf_path: str | Path, *, doc_id: str | None = None) -> str:
     """Index a readable PDF and return its unique document ID."""
     path = Path(pdf_path)
-    doc_id = str(uuid4())
+    if doc_id is None:
+        doc_id = str(uuid4())
     pages = []
-    with pymupdf.open(path) as pdf:
+    with _pdf_lock, pymupdf.open(path) as pdf:
         if not pdf.is_pdf:
             raise ValueError("The file must be a PDF.")
         if pdf.needs_pass:
@@ -37,5 +41,5 @@ def ingest_pdf(pdf_path: str | Path) -> str:
 
     splitter = RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=100)
     chunks = splitter.split_documents(pages)
-    get_vector_store().add_documents(chunks, ids=[str(uuid4()) for _ in chunks])
+    add_chunks(chunks, ids=[str(uuid4()) for _ in chunks])
     return doc_id

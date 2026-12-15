@@ -1,0 +1,38 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #1e2932;
+  background: #f4f6f4;
+  font-synthesis: none;
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 44rem); margin: 3rem auto; }
+header { margin-bottom: 1.5rem; }
+h1, h2 { margin: 0 0 .35rem; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); letter-spacing: -.04em; }
+header p, .hint { color: #52616a; margin: 0; }
+.panel { background: white; border: 1px solid #dce3de; border-radius: 14px; padding: clamp(1rem, 4vw, 1.6rem); margin-bottom: 1rem; }
+.upload-form { display: grid; gap: .65rem; justify-items: start; }
+.upload-form label, legend { font-weight: 650; }
+input[type=file] { font: inherit; max-width: 100%; }
+button { border-radius: .5rem; border: 1px solid transparent; background: #19483b; color: white; padding: .55rem .9rem; font: inherit; font-weight: 600; cursor: pointer; }
+button.secondary { background: white; border-color: #9aada3; color: #19483b; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #347d67; outline-offset: 3px; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.document-actions { margin-top: 1rem; border-top: 1px solid #e4e9e6; padding-top: 1rem; }
+.status { margin: 0; color: #48616a; white-space: nowrap; }
+.status span { display: inline-block; width: .55rem; height: .55rem; margin-right: .45rem; border-radius: 50%; background: currentColor; }
+.status.ready { color: #176343; }
+.status.failed, .status.paused, .error { color: #973333; }
+fieldset { border: 1px solid #dce3de; border-radius: .5rem; margin: 1.15rem 0; padding: .5rem .75rem; min-width: 0; }
+.option { display: flex; align-items: baseline; gap: .5rem; padding: .45rem .25rem; cursor: pointer; }
+.option input { accent-color: #19483b; }
+.score { font-size: 2rem; font-weight: 700; margin: .4rem 0 1rem; }
+.score span { color: #52616a; }
+.review { padding-left: 1.6rem; }
+.review li { margin: .65rem 0; padding: .65rem .8rem; border-left: 4px solid; border-radius: .3rem; }
+.review p { margin: .35rem 0 0; }
+.correct { background: #eaf6ed; border-color: #278653; }
+.incorrect { background: #fceeee; border-color: #b34242; }

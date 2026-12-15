@@ -12,6 +12,7 @@ EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDING_SIZE = 384
 _store: QdrantVectorStore | None = None
 _store_lock = Lock()
+_operation_lock = Lock()
 
 
 def get_vector_store() -> QdrantVectorStore:
@@ -24,7 +25,7 @@ def get_vector_store() -> QdrantVectorStore:
                 model_kwargs={"device": "cpu"},
                 encode_kwargs={"normalize_embeddings": True},
             )
-            client = QdrantClient(path="./qdrant_data")
+            client = QdrantClient(path="./qdrant_data", force_disable_check_same_thread=True)
             try:
                 if not client.collection_exists(COLLECTION):
                     client.create_collection(
@@ -43,6 +44,12 @@ def get_vector_store() -> QdrantVectorStore:
         return _store
 
 
+def add_chunks(chunks: list[Document], ids: list[str]) -> None:
+    """Serialize writes and searches across API worker threads."""
+    with _operation_lock:
+        get_vector_store().add_documents(chunks, ids=ids)
+
+
 def retrieve(query: str, doc_id: str, k: int = 4) -> list[Document]:
     """Return up to k chunks from the requested document."""
     query = query.strip()
@@ -55,4 +62,5 @@ def retrieve(query: str, doc_id: str, k: int = 4) -> list[Document]:
             )
         ]
     )
-    return get_vector_store().similarity_search(query, k=k, filter=doc_filter)
+    with _operation_lock:
+        return get_vector_store().similarity_search(query, k=k, filter=doc_filter)

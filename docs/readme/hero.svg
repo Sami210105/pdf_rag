@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="234" viewBox="0 0 880 234">
+<title>RAG Quiz API — From PDF to five questions</title>
+<rect width="880" height="234" rx="18" fill="#F6FAF9"/>
+<g fill="#102528">
+<text x="40" y="111" font-family="Georgia,serif" font-size="70" font-weight="bold">RAG Quiz API</text>
+<text x="44" y="166" font-family="Consolas,monospace" font-size="30">From PDF to five questions</text>
+</g>
+<g fill="none" stroke="#102528" stroke-width="3">
+<rect x="562" y="34" width="148" height="162" rx="18"/>
+<path d="M584 63h70 M584 84h103 M584 137h72 M584 158h43" opacity=".5"/>
+<rect x="670" y="58" width="166" height="148" rx="18" fill="#F6FAF9"/>
+<path d="M718 90h91 M718 118h68 M718 146h86 M718 174h62" opacity=".65"/>
+<circle cx="697" cy="90" r="7"/><circle cx="697" cy="146" r="7"/><circle cx="697" cy="174" r="7"/>
+</g>
+<g fill="#0D9488"><rect x="44" y="35" width="68" height="7" rx="4"/><rect x="580" y="102" width="80" height="15" rx="7"/><circle cx="697" cy="118" r="11"/></g>
+<path d="M692 118l4 4 7-9" fill="none" stroke="white" stroke-width="3"/>
+</svg>
