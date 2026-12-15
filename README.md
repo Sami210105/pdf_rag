@@ -31,9 +31,17 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-**3. Take a quiz** at [localhost:5173](http://localhost:5173). Choose a PDF with selectable text (up to 10 MiB), click **Upload PDF**, then select **Generate quiz** when the status shows **Ready**.
+**3. Take a quiz** at [localhost:5173](http://localhost:5173). Choose a PDF (up to 10 MiB), click **Upload PDF**, then select **Generate quiz** when the status shows **Ready**.
 
 The first upload downloads the search model. Quiz generation sends relevant passages to your AI provider and may use credits.
+
+## Tables, scans, and flowcharts
+
+- **Tables with selectable text** are picked up automatically when the table layout is detected. Each indexed row includes its column headings.
+- **Scanned pages** use local OCR when English Tesseract language data is available. Install Tesseract or set `TESSDATA_PREFIX` to the folder containing `eng.traineddata`. The backend attempts OCR on up to 30 image-only pages per PDF.
+- **Flowcharts and scanned table structure** are optional. Add `PDF_VISION_ENABLED=true` and a Gemini key to `backend/.env`, then restart the server. This sends images of up to eight candidate pages per PDF to Gemini during upload and may use credits. Visual extraction can miss cells or misread arrows. Check important answers against the PDF.
+
+Re-upload existing PDFs to index them with these features.
 
 ## How it works
 

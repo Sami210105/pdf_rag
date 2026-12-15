@@ -53,7 +53,7 @@ function App() {
       return
     }
     if (file.size === 0 || file.size > 10 * 1024 * 1024) {
-      setError(file.size === 0 ? 'This file is empty. Choose a PDF with selectable text.' : 'The PDF exceeds the 10 MiB limit.')
+      setError(file.size === 0 ? 'This file is empty. Choose another PDF.' : 'The PDF exceeds the 10 MiB limit.')
       return
     }
     pending.current = true
