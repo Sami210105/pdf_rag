@@ -1,5 +1,7 @@
 """Run quiz generation and review for up to three attempts."""
 import json
+import logging
+from time import perf_counter
 from typing import TypedDict
 
 from langchain_core.messages import AIMessage, ToolMessage
@@ -10,6 +12,7 @@ from .agents import build_agents
 from .quiz_generator import hard_check, parse_json
 
 MAX_ATTEMPTS = 3
+logger = logging.getLogger("uvicorn.error")
 
 
 class QuizState(TypedDict):
@@ -21,9 +24,17 @@ class QuizState(TypedDict):
 
 
 def agent_json(agent, doc_id: str, request: dict) -> object:
+    started = perf_counter()
+    try:
+        return run_agent(agent, doc_id, request)
+    finally:
+        logger.info("%s finished in %.2fs", agent.name, perf_counter() - started)
+
+
+def run_agent(agent, doc_id: str, request: dict) -> object:
     result = agent.invoke(
         {"messages": [("human", json.dumps({"doc_id": doc_id, **request}))]},
-        config={"configurable": {"quiz_doc_id": doc_id}, "recursion_limit": 20},
+        config={"configurable": {"quiz_doc_id": doc_id}, "recursion_limit": 5},
     )
     messages = result["messages"]
     if not any(

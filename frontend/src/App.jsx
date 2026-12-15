@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Uploader from './Uploader'
 import StatusBar from './StatusBar'
 import Quiz from './Quiz'
 import Results from './Results'
+import WorkflowDiagram from './WorkflowDiagram'
 import { uploadPdf, getStatus, generateQuiz, submitQuiz } from './api'
 import './styles.css'
 
@@ -15,6 +16,7 @@ function App() {
   const [grade, setGrade] = useState(null)
   const [action, setAction] = useState(null)
   const [error, setError] = useState('')
+  const pending = useRef(false)
 
   useEffect(() => {
     if (status !== 'processing' || !docId) return
@@ -45,6 +47,16 @@ function App() {
   }, [docId, status])
 
   async function upload(file) {
+    if (pending.current || ['uploading', 'processing'].includes(status)) return
+    if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) {
+      setError('Choose a PDF file ending in .pdf.')
+      return
+    }
+    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+      setError(file.size === 0 ? 'This file is empty. Choose a PDF with selectable text.' : 'The PDF exceeds the 10 MiB limit.')
+      return
+    }
+    pending.current = true
     setError('')
     setStatus('uploading')
     setDocId(null)
@@ -58,10 +70,14 @@ function App() {
     } catch (err) {
       setStatus('failed')
       setError(err.message)
+    } finally {
+      pending.current = false
     }
   }
 
   async function generate() {
+    if (pending.current || status !== 'ready') return
+    pending.current = true
     setError('')
     setAction('generate')
     try {
@@ -72,11 +88,14 @@ function App() {
     } catch (err) {
       setError(err.message)
     } finally {
+      pending.current = false
       setAction(null)
     }
   }
 
   async function submit() {
+    if (pending.current || !quiz || grade || !answers.every(Boolean)) return
+    pending.current = true
     setError('')
     setAction('submit')
     try {
@@ -84,15 +103,26 @@ function App() {
     } catch (err) {
       setError(err.message)
     } finally {
+      pending.current = false
       setAction(null)
     }
   }
 
   const busy = Boolean(action) || ['uploading', 'processing'].includes(status)
   return (
-    <main>
-      <header><h1>PDF Quiz</h1><p>Upload a document and answer five questions about it.</p></header>
-      <section className="panel" aria-label="Document">
+    <>
+      <header className="site-header">
+        <a className="wordmark" href="#top">PDF<span>Quiz</span></a>
+        <a className="nav-link" href="#architecture">Architecture <span aria-hidden="true">↘</span></a>
+      </header>
+      <main id="top">
+      <div className="hero">
+        <div className="hero-copy">
+          <h1>Turn your PDF<br />into a <em>quiz.</em></h1>
+          <p>Upload a document and test what you know with five questions based on its contents.</p>
+        </div>
+      <section className="panel upload-panel" aria-label="Document" aria-busy={busy}>
+        <h2>Upload a document</h2>
         <Uploader disabled={busy} onUpload={upload} />
         <div className="actions document-actions">
           <StatusBar status={status} />
@@ -106,15 +136,19 @@ function App() {
         </div>
       </section>
       {error && <p className="error" role="alert">{error}</p>}
-      {action === 'generate' && <p role="status" className="hint">Generating and checking your quiz. This can take a few minutes.</p>}
-      {quiz && <section className="panel">
+      {action === 'generate' && <p role="status" className="hint"><span className="spinner" aria-hidden="true" />Generating and checking your quiz. This can take a few minutes.</p>}
+      </div>
+      {quiz && <section className="panel quiz-panel">
         {grade ? <Results questions={quiz.questions} grade={grade} /> : (
           <Quiz questions={quiz.questions} answers={answers} busy={Boolean(action)} onSubmit={submit}
             onAnswer={(index, letter) => setAnswers((current) =>
               current.map((answer, i) => i === index ? letter : answer))} />
         )}
       </section>}
-    </main>
+      <WorkflowDiagram />
+      </main>
+      <footer className="site-footer"><a className="wordmark" href="#top">PDF<span>Quiz</span></a><a href="#top">Back to top ↑</a></footer>
+    </>
   )
 }
 

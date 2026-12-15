@@ -1,13 +1,20 @@
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001').replace(/\/$/, '')
 
 async function request(path, options) {
-  const response = await fetch(API_URL + path, options)
+  let response
+  try {
+    response = await fetch(API_URL + path, options)
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new Error('Cannot reach the quiz server. Check that FastAPI is running, then try again.')
+  }
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     throw new Error(typeof data?.detail === 'string'
       ? data.detail
       : `Request failed (HTTP ${response.status}).`)
   }
+  if (data === null) throw new Error("The quiz server returned an unreadable response. Try again.")
   return data
 }
 

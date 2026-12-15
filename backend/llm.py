@@ -10,11 +10,11 @@ def get_provider(provider: str):
     key = api_key(provider)
     if not key:
         raise ValueError(f"Missing {KEY_NAMES[provider]} in backend/.env")
-    options = dict(model=MODELS[provider], api_key=key, timeout=45, max_retries=1)
+    options = dict(model=MODELS[provider], api_key=key, timeout=30, max_retries=0)
     if provider == "gemini":
-        return ChatGoogleGenerativeAI(**options)
+        return ChatGoogleGenerativeAI(thinking_level="low", **options)
     if provider == "groq":
-        return ChatGroq(**options)
+        return ChatGroq(reasoning_effort="low", **options)
     return ChatOpenAI(base_url="https://openrouter.ai/api/v1", **options)
 
 

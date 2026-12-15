@@ -2,6 +2,7 @@
 import logging
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from threading import Lock
 from uuid import UUID, uuid4
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, UploadFile
@@ -35,6 +36,8 @@ app.add_middleware(
 
 documents: dict[UUID, DocumentStatus] = {}
 answer_keys: dict[UUID, tuple[Choice, ...]] = {}
+_generating: set[UUID] = set()
+_generation_lock = Lock()
 
 
 def ingest_upload(doc_id: UUID, path: Path) -> None:
@@ -56,13 +59,13 @@ def ingest_upload(doc_id: UUID, path: Path) -> None:
 @app.post("/upload", response_model=DocumentStatus, status_code=202)
 def upload(file: UploadFile, background_tasks: BackgroundTasks) -> DocumentStatus:
     if file.content_type != "application/pdf":
-        raise HTTPException(415, "Upload a file with MIME type application/pdf.")
+        raise HTTPException(415, "Choose a PDF file.")
     if file.size is not None and file.size > MAX_PDF_BYTES:
         raise HTTPException(413, "The PDF exceeds the 10 MiB limit.")
 
     block = file.file.read(COPY_BLOCK_BYTES)
     if not block.startswith(b"%PDF-"):
-        raise HTTPException(415, "The file does not have a PDF header.")
+        raise HTTPException(415, "This file is empty or is not a valid PDF.")
 
     path = None
     try:
@@ -105,14 +108,23 @@ def generate_quiz(request: GenerateRequest) -> QuizResponse:
         "valid": False,
         "attempts": 0,
     }
+    with _generation_lock:
+        if request.doc_id in _generating:
+            raise HTTPException(409, "A quiz is already being generated for this PDF.")
+        _generating.add(request.doc_id)
     try:
         result = build_quiz_graph().invoke(initial)
     except Exception as exc:
         logger.error("Quiz generation failed for %s (%s)", request.doc_id, type(exc).__name__)
-        raise HTTPException(502, "Quiz generation failed.") from exc
+        raise HTTPException(
+            502, "The quiz service could not generate a quiz. Try Generate quiz again."
+        ) from exc
+    finally:
+        with _generation_lock:
+            _generating.remove(request.doc_id)
 
     if not result["valid"]:
-        raise HTTPException(422, "The workflow could not validate a quiz in three attempts.")
+        raise HTTPException(422, "The quiz did not pass validation after three attempts. Try again or upload a different PDF.")
     questions = result["questions"]
     hard_check(questions)
     quiz_id = uuid4()
