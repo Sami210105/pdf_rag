@@ -1,5 +1,6 @@
 """Local vector storage and document-scoped similarity search."""
 import atexit
+import os
 from threading import Lock
 
 from langchain_core.documents import Document
@@ -25,7 +26,10 @@ def get_vector_store() -> QdrantVectorStore:
                 model_kwargs={"device": "cpu"},
                 encode_kwargs={"normalize_embeddings": True},
             )
-            client = QdrantClient(path="./qdrant_data", force_disable_check_same_thread=True)
+            client = QdrantClient(
+                path=os.getenv("QDRANT_DATA_PATH", "./qdrant_data"),
+                force_disable_check_same_thread=True,
+            )
             try:
                 if not client.collection_exists(COLLECTION):
                     client.create_collection(
@@ -40,8 +44,17 @@ def get_vector_store() -> QdrantVectorStore:
             except Exception:
                 client.close()
                 raise
-            atexit.register(client.close)
+            atexit.register(close_vector_store)
         return _store
+
+
+def close_vector_store() -> None:
+    """Release the local database before removing an evaluation directory."""
+    global _store
+    with _operation_lock, _store_lock:
+        if _store is not None:
+            _store.client.close()
+            _store = None
 
 
 def add_chunks(chunks: list[Document], ids: list[str]) -> None:

@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).with_name(".env"))
 
+PROVIDER_ORDER = ("openrouter", "gemini", "groq")
+
 KEY_NAMES = {
     "gemini": "GOOGLE_API_KEY",
     "groq": "GROQ_API_KEY",

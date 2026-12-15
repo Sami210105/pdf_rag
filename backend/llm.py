@@ -3,7 +3,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
 
-from .config import KEY_NAMES, MODELS, api_key
+from .config import KEY_NAMES, MODELS, PROVIDER_ORDER, api_key
 
 
 def get_provider(provider: str):
@@ -21,7 +21,7 @@ def get_provider(provider: str):
 def get_llm(tools=None):
     """Bind the same tools to each configured client before composing fallbacks."""
     clients = []
-    for name in KEY_NAMES:
+    for name in PROVIDER_ORDER:
         if api_key(name):
             client = get_provider(name)
             clients.append(client.bind_tools(tools) if tools else client)
